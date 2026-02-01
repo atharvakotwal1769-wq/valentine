@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>💘 A Question for Shivani</title>
+  <style>
+    :root { --bg1:#ffdde1; --bg2:#ee9ca7; --card:#ffffffcc; --text:#2b2b2b; }
+    * { box-sizing: border-box; }
+    body{
+      margin:0; min-height:100vh; display:grid; place-items:center;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at top, var(--bg1), var(--bg2));
+      overflow:hidden;
+    }
+    .hearts{
+      position:fixed; inset:0; pointer-events:none; opacity:.35;
+      background-image:
+        radial-gradient(#ff4d6d 2px, transparent 2px),
+        radial-gradient(#ff4d6d 2px, transparent 2px);
+      background-size: 60px 60px;
+      background-position: 0 0, 30px 30px;
+      filter: blur(.1px);
+    }
+    .card{
+      width:min(520px, 92vw);
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      border:1px solid #ffffff80;
+      border-radius: 22px;
+      padding: 28px 22px;
+      text-align:center;
+      box-shadow: 0 18px 40px rgba(0,0,0,.12);
+      position:relative;
+    }
+    h1{ margin:0 0 10px; font-size: clamp(24px, 4vw, 34px); color:var(--text); }
+    p{ margin: 0 0 20px; font-size: 16px; color:#444; }
+    .buttons{
+      display:flex; gap:14px; justify-content:center; align-items:center;
+      flex-wrap:wrap;
+      margin-top: 14px;
+      position:relative;
+      height: 72px;
+    }
+    button{
+      border:0;
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-size: 16px;
+      cursor:pointer;
+      transition: transform .15s ease, box-shadow .15s ease;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #yes{
+      background: #ff2d55;
+      color: white;
+      box-shadow: 0 10px 20px rgba(255,45,85,.35);
+    }
+    #yes:hover{ transform: translateY(-2px) scale(1.02); }
+    #no{
+      background: #1f2937;
+      color: white;
+      box-shadow: 0 10px 20px rgba(31,41,55,.25);
+      position:absolute;
+      left: 55%;
+      top: 14px;
+      transform: translateX(-50%);
+    }
+    .hint{
+      margin-top: 12px;
+      font-size: 12px;
+      color:#555;
+      opacity:.8;
+    }
+    .result{
+      margin-top:16px;
+      font-size: 18px;
+      font-weight: 650;
+      color:#111;
+      display:none;
+    }
+    .confetti{
+      position:fixed; inset:0; pointer-events:none;
+      display:none;
+    }
+  </style>
+</head>
+<body>
+  <div class="hearts"></div>
+
+  <div class="card" id="card">
+    <h1>Shivani 💖</h1>
+    <p>Will you be my Valentine?</p>
+
+    <div class="buttons" id="arena">
+      <button id="yes">Yes 💘</button>
+      <button id="no">No 😅</button>
+    </div>
+
+    <div class="hint">Tip: Try clicking “No”… if you can 😄</div>
+    <div class="result" id="result"></div>
+  </div>
+
+  <canvas class="confetti" id="confetti"></canvas>
+
+  <script>
+    const noBtn = document.getElementById("no");
+    const yesBtn = document.getElementById("yes");
+    const arena = document.getElementById("arena");
+    const result = document.getElementById("result");
+    const card = document.getElementById("card");
+
+    function moveNoButton() {
+      const a = arena.getBoundingClientRect();
+      const b = noBtn.getBoundingClientRect();
+
+      // Keep inside the arena
+      const padding = 8;
+      const maxX = a.width - b.width - padding;
+      const maxY = a.height - b.height - padding;
+
+      const x = Math.max(padding, Math.random() * maxX);
+      const y = Math.max(padding, Math.random() * maxY);
+
+      noBtn.style.left = x + "px";
+      noBtn.style.top = y + "px";
+      noBtn.style.transform = "none";
+    }
+
+    // Dodge when pointer gets close (desktop/laptop)
+    arena.addEventListener("mousemove", (e) => {
+      const btn = noBtn.getBoundingClientRect();
+      const dx = e.clientX - (btn.left + btn.width/2);
+      const dy = e.clientY - (btn.top + btn.height/2);
+      const dist = Math.hypot(dx, dy);
+
+      if (dist < 110) moveNoButton();
+    });
+
+    // Also dodge on touch (mobile)
+    noBtn.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      moveNoButton();
+    }, { passive: false });
+
+    // If they somehow click "No", still move it (never accept defeat 😄)
+    noBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      moveNoButton();
+    });
+
+    yesBtn.addEventListener("click", () => {
+      result.style.display = "block";
+      result.textContent = "YAYYY!! 🎉💖 I’m so happy. See you, Valentine! 💌";
+      startConfetti();
+      // Make it feel “done”
+      yesBtn.disabled = true;
+      noBtn.style.display = "none";
+      document.querySelector(".hint").textContent = "Best choice ever 😄";
+      card.style.transform = "scale(1.01)";
+    });
+
+    // Simple confetti
+    const canvas = document.getElementById("confetti");
+    const ctx = canvas.getContext("2d");
+    let confetti = [];
+    function resize() {
+      canvas.width = window.innerWidth * devicePixelRatio;
+      canvas.height = window.innerHeight * devicePixelRatio;
+      canvas.style.width = window.innerWidth + "px";
+      canvas.style.height = window.innerHeight + "px";
+      ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    function startConfetti() {
+      canvas.style.display = "block";
+      const colors = ["#ff2d55","#ffd166","#06d6a0","#118ab2","#8338ec"];
+      confetti = Array.from({length: 180}).map(() => ({
+        x: Math.random() * window.innerWidth,
+        y: -20 - Math.random() * window.innerHeight,
+        r: 3 + Math.random()*5,
+        vx: -2 + Math.random()*4,
+        vy: 2 + Math.random()*5,
+        c: colors[Math.floor(Math.random()*colors.length)],
+        a: Math.random()*Math.PI
+      }));
+      requestAnimationFrame(tick);
+      setTimeout(() => canvas.style.display = "none", 4500);
+    }
+
+    function tick() {
+      ctx.clearRect(0,0,window.innerWidth, window.innerHeight);
+      confetti.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.a += 0.1;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.a);
+        ctx.fillStyle = p.c;
+        ctx.fillRect(-p.r, -p.r, p.r*2, p.r*2);
+        ctx.restore();
+      });
+      confetti = confetti.filter(p => p.y < window.innerHeight + 40);
+      if (confetti.length) requestAnimationFrame(tick);
+    }
+
+    // Start with a tiny nudge so the "No" isn't centered
+    moveNoButton();
+  </script>
+</body>
+</html>
